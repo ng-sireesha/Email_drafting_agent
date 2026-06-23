@@ -1,0 +1,557 @@
+
+EMAIL DRAFTING AGENT - VERSION 2 INTERVIEW HANDBOOK
+
+====================================================
+1. ELEVATOR PITCH (30 SECONDS)
+====================================================
+
+Built an AI-powered Email Drafting Agent using FastAPI, Streamlit, LangChain, and Ollama (Llama 3.2). The system classifies user intent, generates an email draft through a Writer Agent, improves it using a Reviewer Agent, and returns a polished email. The application supports email history, downloadable outputs, multiple email categories, and local LLM inference.
+
+====================================================
+2. PROJECT EVOLUTION JOURNEY
+====================================================
+
+Phase 1:
+User -> FastAPI -> Gemini API -> Email
+
+Problems:
+- Model not found errors
+- Quota exceeded
+- API dependency
+- Rate limits
+
+Phase 2:
+User -> FastAPI -> Ollama -> Email
+
+Benefits:
+- Local execution
+- No API cost
+- Better control
+
+Phase 3:
+User -> FastAPI -> Rule Classifier -> Ollama
+
+Benefits:
+- Better intent detection
+- Lower latency
+
+Phase 4:
+User -> FastAPI -> Classifier -> Writer Agent -> Reviewer Agent
+
+Benefits:
+- Multi-agent architecture
+- Better quality emails
+- Easier maintenance
+
+====================================================
+3. COMPLETE ARCHITECTURE
+====================================================
+
+Streamlit Frontend
+        |
+        V
+FastAPI Backend
+        |
+        V
+Intent Classifier
+        |
+        V
+Writer Agent (LangChain)
+        |
+        V
+Reviewer Agent (LangChain)
+        |
+        V
+Ollama
+        |
+        V
+Final Email
+
+====================================================
+4. FOLDER STRUCTURE
+====================================================
+
+email_drafting_agent/
+
+app/
+    main.py
+    models.py
+    prompts.py
+    email_service.py
+    langchain_service.py
+
+frontend/
+    app.py
+
+test_langchain.py
+test_workflow.py
+requirements.txt
+
+====================================================
+5. FILE BY FILE EXPLANATION
+====================================================
+
+main.py
+
+Purpose:
+API orchestration layer.
+
+Responsibilities:
+- Receives request
+- Calls classifier
+- Calls workflow
+- Returns response
+
+models.py
+
+Purpose:
+Request and response schema validation.
+
+Classes:
+- EmailRequest
+- EmailResponse
+
+prompts.py
+
+Purpose:
+Stores reusable prompt templates.
+
+email_service.py
+
+Purpose:
+Intent classification.
+
+Contains:
+- detect_email_type()
+
+langchain_service.py
+
+Purpose:
+Multi-agent workflow.
+
+Contains:
+- write_email()
+- review_email()
+- generate_email_workflow()
+
+frontend/app.py
+
+Purpose:
+User interface.
+
+Contains:
+- Input widgets
+- API calls
+- Email history
+- Download feature
+
+====================================================
+6. STREAMLIT WIDGETS USED
+====================================================
+
+st.title()
+Purpose:
+Display page title.
+
+st.text_area()
+Purpose:
+User enters email purpose.
+Displays generated email.
+
+st.selectbox()
+Purpose:
+Tone selection.
+
+st.button()
+Purpose:
+Trigger email generation.
+
+st.spinner()
+Purpose:
+Loading indicator.
+
+st.warning()
+Purpose:
+Validation messages.
+
+st.download_button()
+Purpose:
+Download email as txt.
+
+st.sidebar
+Purpose:
+Email history display.
+
+st.session_state
+Purpose:
+Store generated emails.
+
+====================================================
+7. FASTAPI CONCEPTS
+====================================================
+
+GET Endpoint
+
+Used for:
+/
+/test
+
+POST Endpoint
+
+Used for:
+/generate-email
+
+response_model
+
+Purpose:
+Response validation.
+
+Automatic Swagger Docs
+
+/docs
+
+Benefits:
+- API testing
+- Documentation
+
+====================================================
+8. WHY FASTAPI?
+====================================================
+
+Compared to Flask:
+
+Advantages:
+- Faster
+- Type hints
+- Automatic validation
+- Swagger documentation
+- Better developer experience
+
+====================================================
+9. PYDANTIC
+====================================================
+
+Purpose:
+Data validation.
+
+Benefits:
+- Type checking
+- Cleaner APIs
+- Auto documentation
+
+====================================================
+10. WHY OLLAMA?
+====================================================
+
+Advantages:
+- Local LLM hosting
+- No token costs
+- Privacy
+- Offline capable
+
+Model Used:
+Llama 3.2
+
+====================================================
+11. WHY LANGCHAIN?
+====================================================
+
+Without LangChain:
+
+Prompt -> Model -> Output
+
+With LangChain:
+
+PromptTemplate
+     |
+ChatOllama
+     |
+OutputParser
+
+Benefits:
+- Reusable prompts
+- Chain composition
+- Easier maintenance
+
+====================================================
+12. LANGCHAIN COMPONENTS
+====================================================
+
+PromptTemplate
+
+Purpose:
+Dynamic prompt generation.
+
+ChatOllama
+
+Purpose:
+Connect LangChain to Ollama.
+
+StrOutputParser
+
+Purpose:
+Convert model output to string.
+
+LCEL
+
+Syntax:
+
+prompt | llm | parser
+
+====================================================
+13. AGENT DESIGN
+====================================================
+
+Agent 1:
+Classifier
+
+Input:
+User request
+
+Output:
+Email type
+
+Agent 2:
+Writer
+
+Input:
+Purpose
+Tone
+Email Type
+
+Output:
+Draft email
+
+Agent 3:
+Reviewer
+
+Input:
+Draft email
+
+Output:
+Improved email
+
+====================================================
+14. WHY MULTI-AGENT?
+====================================================
+
+Single Agent:
+
+Everything done in one prompt.
+
+Problems:
+- Harder debugging
+- Mixed responsibilities
+
+Multi-Agent:
+
+Classifier
+Writer
+Reviewer
+
+Benefits:
+- Modular design
+- Easier testing
+- Better quality
+
+====================================================
+15. RULE-BASED CLASSIFIER
+====================================================
+
+Categories:
+
+Leave Request
+Meeting Request
+Resignation
+Follow-up
+
+Reason:
+
+Classification space is small.
+
+Benefits:
+
+- Fast
+- Deterministic
+- No LLM cost
+
+====================================================
+16. EMAIL GENERATION FLOW
+====================================================
+
+User enters purpose
+
+-> detect_email_type()
+
+-> generate_email_workflow()
+
+-> write_email()
+
+-> review_email()
+
+-> return final email
+
+====================================================
+17. ERRORS FACED
+====================================================
+
+Gemini Errors:
+
+404 Model Not Found
+
+Reason:
+Incorrect model version.
+
+503 Unavailable
+
+Reason:
+High demand.
+
+429 Resource Exhausted
+
+Reason:
+Quota exceeded.
+
+Solution:
+Migrated to Ollama.
+
+====================================================
+18. TESTING STRATEGY
+====================================================
+
+Swagger Testing
+
+Test Cases:
+
+Leave Request
+
+Meeting Request
+
+Resignation
+
+Follow-up
+
+Workflow Testing
+
+test_langchain.py
+
+test_workflow.py
+
+====================================================
+19. INTERVIEW QUESTIONS
+====================================================
+
+Q. Why FastAPI?
+
+Because of automatic validation,
+Swagger documentation,
+high performance.
+
+Q. Why Ollama?
+
+Local execution,
+no API dependency.
+
+Q. Why LangChain?
+
+Prompt orchestration and workflow management.
+
+Q. Why Multi-Agent?
+
+Separation of responsibilities.
+
+Q. Why rule-based classifier?
+
+Small classification space and better reliability.
+
+Q. How does the workflow work?
+
+Classifier -> Writer -> Reviewer.
+
+====================================================
+20. SCALABILITY IMPROVEMENTS
+====================================================
+
+Future Improvements:
+
+- PostgreSQL
+- User Authentication
+- Email Sending
+- RAG
+- LangGraph
+- Docker
+- Kubernetes
+- CI/CD
+- MLflow
+- Monitoring
+
+====================================================
+21. SYSTEM DESIGN DISCUSSION
+====================================================
+
+Current:
+
+Single backend instance.
+
+Future:
+
+Load Balancer
+    |
+Multiple FastAPI Servers
+    |
+Shared Database
+    |
+Ollama Service
+
+====================================================
+22. RESUME BULLETS
+====================================================
+
+Built an AI-powered Email Drafting Agent using FastAPI, Streamlit, LangChain, and Ollama.
+
+Implemented a multi-agent workflow consisting of classifier, writer, and reviewer agents.
+
+Integrated local LLM inference using Llama 3.2 through Ollama.
+
+Developed REST APIs using FastAPI and interactive UI using Streamlit.
+
+Implemented email history management, download functionality, and intent detection.
+
+====================================================
+23. WHAT YOU LEARNED
+====================================================
+
+FastAPI
+Pydantic
+Streamlit
+Ollama
+LangChain
+Prompt Engineering
+Agent Design
+Workflow Orchestration
+Session Management
+API Development
+Error Handling
+Project Structuring
+
+====================================================
+24. INTERVIEW STORY
+====================================================
+
+Problem:
+Users spend time drafting professional emails.
+
+Approach:
+Built an AI assistant that detects intent and generates emails.
+
+Challenges:
+Gemini quota limitations and model issues.
+
+Solution:
+Migrated to Ollama and introduced LangChain.
+
+Enhancement:
+Implemented multi-agent workflow with Writer and Reviewer agents.
+
+Outcome:
+Created a scalable and modular AI application using local LLMs.

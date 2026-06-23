@@ -1,0 +1,561 @@
+
+# Email Drafting Agent - Complete Interview Notes
+
+## 1. Project Overview
+
+The Email Drafting Agent is an end-to-end AI application that generates professional emails based on a user's purpose and tone.
+
+The project was built incrementally and evolved from a simple Ollama prompt-based application into a multi-agent AI workflow using FastAPI, Streamlit, LangChain, and Ollama.
+
+---
+
+## 2. Business Problem
+
+Users often spend time drafting emails such as:
+- Leave requests
+- Meeting requests
+- Follow-up emails
+- Resignation emails
+
+The goal was to automate email creation while maintaining a professional tone.
+
+---
+
+## 3. Technology Stack
+
+### Backend
+- FastAPI
+- Pydantic
+- Uvicorn
+
+### Frontend
+- Streamlit
+
+### AI Layer
+- Ollama
+- Llama 3.2
+- LangChain
+
+### Supporting Libraries
+- requests
+- python-dotenv
+
+---
+
+## 4. Initial Architecture
+
+User
+-> Streamlit UI
+-> FastAPI API
+-> Ollama
+-> Generated Email
+
+Initially the application simply sent a prompt to Ollama and returned the generated response.
+
+---
+
+## 5. Project Structure
+
+email_drafting_agent/
+
+app/
+- main.py
+- models.py
+- prompts.py
+- email_service.py
+- langchain_service.py
+
+frontend/
+- app.py
+
+test_langchain.py
+test_workflow.py
+requirements.txt
+
+---
+
+## 6. Virtual Environment Setup
+
+Commands:
+
+python -m venv venv
+
+Windows:
+venv\Scripts\activate
+
+Installed packages using pip.
+
+Created requirements.txt using:
+
+pip freeze > requirements.txt
+
+---
+
+## 7. FastAPI Concepts Learned
+
+### API Endpoints
+
+GET /
+
+Returns health message.
+
+GET /test
+
+Returns API status.
+
+POST /generate-email
+
+Accepts email request and generates email.
+
+### Swagger Documentation
+
+FastAPI automatically generates:
+
+/docs
+
+Used for API testing.
+
+---
+
+## 8. Pydantic Models
+
+### EmailRequest
+
+Fields:
+
+purpose: str
+tone: str
+
+### EmailResponse
+
+Fields:
+
+email: str
+detected_type: str
+
+Purpose:
+- Request validation
+- Response validation
+- Automatic Swagger schema generation
+
+---
+
+## 9. Prompt Engineering
+
+Created EMAIL_PROMPT template.
+
+Variables:
+- purpose
+- tone
+- email_type
+
+Prompt dynamically changes based on user input.
+
+---
+
+## 10. Ollama Integration
+
+Used:
+
+from ollama import chat
+
+Model:
+
+llama3.2
+
+Example flow:
+
+chat(
+    model="llama3.2",
+    messages=[
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ]
+)
+
+Advantages:
+- Runs locally
+- No API cost
+- Faster experimentation
+
+---
+
+## 11. Gemini Challenges Encountered
+
+Initially attempted Gemini integration.
+
+Issues faced:
+
+1. Deprecated package warning
+2. Model not found errors
+3. 503 High demand errors
+4. 429 Quota exceeded errors
+
+Decision:
+Switched from Gemini to Ollama.
+
+Interview Talking Point:
+We chose local inference to remove dependency on external API quotas.
+
+---
+
+## 12. Streamlit Frontend
+
+Widgets used:
+
+### st.title()
+
+Displays application title.
+
+### st.text_area()
+
+Accepts email purpose.
+
+Also used for generated output display.
+
+### st.selectbox()
+
+Tone selection.
+
+Options:
+- Professional
+- Formal
+- Friendly
+- Follow-up
+
+### st.button()
+
+Generate Email button.
+
+### st.spinner()
+
+Loading indicator.
+
+### st.warning()
+
+Input validation.
+
+### st.download_button()
+
+Download generated email.
+
+### st.sidebar
+
+Displays email history.
+
+### st.session_state
+
+Stores history across interactions.
+
+---
+
+## 13. Session State
+
+Implemented:
+
+if "email_history" not in st.session_state:
+
+Purpose:
+- Preserve generated emails
+- Maintain history during session
+
+Stored:
+- Email Type
+- Purpose
+- Generated Email
+
+---
+
+## 14. Download Feature
+
+Used:
+
+st.download_button()
+
+Output format:
+.txt
+
+Benefits:
+- Easy sharing
+- Offline storage
+
+---
+
+## 15. Intent Classification Evolution
+
+### Initial Version
+
+LLM-based classifier.
+
+Flow:
+
+Purpose
+-> Ollama
+-> Intent
+
+Problem:
+Inconsistent classification.
+
+Example:
+
+Need leave tomorrow due to fever
+
+Predicted:
+Follow-up
+
+Actual:
+Leave Request
+
+---
+
+## 16. Rule-Based Classifier
+
+Replaced LLM classifier with rule-based approach.
+
+Keywords:
+
+Leave Request:
+- leave
+- fever
+- sick
+- doctor
+- vacation
+
+Resignation:
+- resign
+- resignation
+- quit
+
+Meeting Request:
+- meeting
+- discussion
+- call
+- schedule
+
+Else:
+Follow-up
+
+Benefits:
+
+- Faster
+- Deterministic
+- No extra LLM calls
+- Easier debugging
+
+---
+
+## 17. Why Rule-Based?
+
+Interview Answer:
+
+Classification categories were limited and clearly defined.
+A rule-based classifier reduced latency, eliminated additional LLM cost, and improved reliability.
+
+---
+
+## 18. LangChain Integration
+
+Installed:
+
+- langchain
+- langchain-community
+- langchain-ollama
+
+Purpose:
+Standardized LLM orchestration.
+
+---
+
+## 19. LangChain Components Learned
+
+### PromptTemplate
+
+Used to create reusable prompts.
+
+### ChatOllama
+
+Connects LangChain with Ollama.
+
+### StrOutputParser
+
+Converts LLM output to string.
+
+### LCEL
+
+LangChain Expression Language.
+
+Syntax:
+
+prompt | llm | parser
+
+---
+
+## 20. Writer Agent
+
+Responsibility:
+
+Generate first email draft.
+
+Input:
+- purpose
+- tone
+- email_type
+
+Output:
+Draft email
+
+---
+
+## 21. Reviewer Agent
+
+Responsibility:
+
+Review generated draft.
+
+Checks:
+- Grammar
+- Professionalism
+- Formatting
+- Clarity
+
+Output:
+Improved email
+
+---
+
+## 22. Multi-Agent Workflow
+
+Final architecture:
+
+User Request
+-> Classifier
+-> Writer Agent
+-> Reviewer Agent
+-> Final Email
+
+Benefits:
+
+- Separation of concerns
+- Better maintainability
+- Improved output quality
+
+---
+
+## 23. Workflow Functions
+
+write_email()
+
+Creates initial draft.
+
+review_email()
+
+Reviews and improves draft.
+
+generate_email_workflow()
+
+Orchestrates both agents.
+
+---
+
+## 24. FastAPI Orchestration
+
+main.py responsibilities:
+
+1. Receive request
+2. Detect email type
+3. Invoke workflow
+4. Return response
+
+---
+
+## 25. Error Handling
+
+Used try-except blocks.
+
+Handles:
+- Model failures
+- Runtime exceptions
+- API issues
+
+Returns meaningful error messages.
+
+---
+
+## 26. API Flow
+
+User Input
+-> Streamlit
+-> FastAPI
+-> detect_email_type()
+-> generate_email_workflow()
+-> Writer Agent
+-> Reviewer Agent
+-> Response
+-> Streamlit
+
+---
+
+## 27. Interview Architecture Diagram
+
+Frontend (Streamlit)
+        |
+        v
+FastAPI Backend
+        |
+        v
+Intent Classifier
+        |
+        v
+LangChain Writer Agent
+        |
+        v
+LangChain Reviewer Agent
+        |
+        v
+Ollama (Llama 3.2)
+        |
+        v
+Generated Email
+
+---
+
+## 28. Key Learning Outcomes
+
+- FastAPI development
+- REST API creation
+- Swagger testing
+- Streamlit UI development
+- Prompt engineering
+- Ollama integration
+- Local LLM deployment
+- LangChain basics
+- Multi-agent architecture
+- Session state management
+- Download functionality
+- Pydantic models
+- Error handling
+- Project structuring
+
+---
+
+## 29. Resume Description
+
+Built an AI-powered Email Drafting Agent using FastAPI, Streamlit, LangChain, and Ollama (Llama 3.2). Implemented a multi-agent workflow consisting of an intent classifier, writer agent, and reviewer agent. Added email history management, downloadable email generation, prompt orchestration, and local LLM inference. Designed a modular architecture with FastAPI APIs, Streamlit frontend, and LangChain-based workflow orchestration.
+
+---
+
+## 30. Future Enhancements
+
+- Conversation memory
+- Database storage
+- User authentication
+- Email sending integration
+- Human approval workflow
+- RAG integration
+- Agent observability
+- LangGraph migration
+- Docker deployment
+- CI/CD pipeline
+- MLflow tracking
